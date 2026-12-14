@@ -1,0 +1,17 @@
+flowchart TD
+ G[optimizer_gui] --> W[optimizer_worker]
+ B[batch_runner] --> I[Config / Instance / DistanceMatrix]
+ W --> I
+ I --> E[EFPRC initial solution]
+ E --> A[PureACO / PureALNS / ACOALNS / TSALNS]
+ A --> V[ObjectiveCalculator and feasibility]
+ V --> S[Validated solution]
+ S --> B2[runs.csv and solution JSON]
+ B2 --> R[central_report]
+ R --> F[final_visualization]
+ P[paired_mc / stochastic_experiments] --> M[monte_carlo]
+ S -. supplied plan .-> M
+ M --> O[OnlineSimulator]
+ O --> L[FastALNS local recourse]
+ O --> T[stochastic_metrics / stochastic_exporter]
+ T -. optional inputs .-> R

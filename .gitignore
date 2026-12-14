@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+.vendor/
+.env
+*.log
+*.zip
+RESULTS/
+archive/
+FREEZE/
