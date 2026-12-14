@@ -1,0 +1,13 @@
+flowchart TD
+ A[Instances / configs / seeds / algorithms] --> B[batch_runner]
+ B --> C[Frozen EFPRC per instance and seed]
+ C --> D[Run selected algorithms]
+ D --> E[Validate and persist solutions / statistics]
+ E --> F[runs.csv]
+ F --> G[central_report.build]
+ H[comparison_analysis.analyse] --> G
+ I[gurobi_benchmark reference report] --> G
+ G --> J[CSV and Excel report]
+ J --> K[final_visualization.build]
+ L[Optional stochastic / route / convergence / battery inputs] --> K
+ K --> M[PNG / PDF and visualization manifest]

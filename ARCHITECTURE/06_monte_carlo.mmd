@@ -1,0 +1,14 @@
+flowchart TD
+ A[Instance and profile seed] --> B[generate_profile: eight CAP slots per customer]
+ B --> C[Shared scenario; deterministic false]
+ C --> D[Plan builder A]
+ C --> E[Plan builder B]
+ D --> F[run_trials reactive true]
+ E --> G[run_trials reactive true]
+ H[Same MC seed and trial index] --> F
+ H --> G
+ F --> I[ScenarioSimulator: customer-keyed uniform <= visit-slot probability]
+ G --> I
+ I --> J[Online execution and recourse]
+ J --> K[Trial records]
+ K --> L[Separate summaries for A and B]

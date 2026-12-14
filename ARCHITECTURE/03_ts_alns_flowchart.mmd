@@ -1,0 +1,21 @@
+flowchart TD
+ A[Initialize from EFPRC or supplied solution] --> B[Initial ALNS intensification]
+ B --> C[VPE attempt]
+ C --> D{Accepted VPE?}
+ D -->|Yes| E[Immediate intensification; retain lower cost without increasing active pairs]
+ D -->|No| F[Generate neighborhood]
+ E --> F
+ F --> G[Random D1-D4 and R1-R3; q 2-5 clipped to availability]
+ G --> H[Destroy and repair; reject repeats]
+ H --> I[Hierarchical feasibility and time penalty]
+ I --> J[Periodic VPE and cross-cluster candidates when eligible]
+ J --> K[Tabu selection and aspiration]
+ K --> L[Update current if admissible]
+ L --> M{Hard feasible improvement?}
+ M -->|Yes| N[Update global best and intensify]
+ M -->|No| O[Track stagnation]
+ N --> P[Check kick and stopping rules]
+ O --> P
+ P --> Q{Stop?}
+ Q -->|No| F
+ Q -->|Yes| R[Return validated best and diagnostics]

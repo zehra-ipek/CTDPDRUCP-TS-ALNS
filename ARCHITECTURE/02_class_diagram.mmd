@@ -1,0 +1,51 @@
+classDiagram
+ class Instance {
+ +customer_count
+ +get_customer(customer_id)
+ }
+ class Customer {
+ +customer_id
+ +home_probabilities
+ +time_window
+ +is_pickup()
+ +is_delivery()
+ }
+ class Truck
+ class Drone
+ class Depot
+ class Solution {
+ +unserved_customers
+ +get_served_customers()
+ }
+ class VehiclePair {
+ +pair_id
+ +truck_route
+ +get_truck_customers()
+ +get_drone_customers()
+ }
+ class Sortie {
+ +launch_node
+ +recovery_node
+ +customers
+ +get_route()
+ }
+ Instance *-- Customer
+ Instance *-- Truck
+ Instance *-- Drone
+ Instance *-- Depot
+ Solution *-- VehiclePair
+ VehiclePair *-- Sortie
+ TSALNS --> ALNS
+ TSALNS --> TabuMemory
+ TSALNS --> TabuNeighborhood
+ TSALNS ..> VehiclePairElimination
+ TSALNS --> ObjectiveCalculator
+ ACOALNS --> ACO
+ ACOALNS --> ALNS
+ ACOALNS --> ObjectiveCalculator
+ TSALNS ..> Solution
+ ACOALNS ..> Solution
+ OnlineSimulator ..> FastALNS
+ OnlineSimulator --> ResidualRouteManager
+ OnlineSimulator ..> ResidualFeasibilityEvaluator
+ ScenarioSimulator --|> OnlineSimulator

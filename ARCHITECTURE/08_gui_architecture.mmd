@@ -1,0 +1,13 @@
+flowchart TD
+ A[App: Tkinter] --> B[Select instance / config / algorithm / seed / quick]
+ B --> C[run_job: subprocess.Popen]
+ C --> D[optimizer_worker.main]
+ D --> E[EFPRC and selected optimizer]
+ E --> F[Validate and save initial.json / solution.json / result.json]
+ D --> G[stdout and stderr]
+ G --> H[Reader thread and queue]
+ H --> I[App.poll]
+ F --> I
+ I --> J[Metrics / log / route drawing]
+ J --> K[Export CSV]
+ A --> L[Stop: terminate subprocess]

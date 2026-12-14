@@ -1,0 +1,12 @@
+flowchart TD
+ A[Initialize EFPRC or supplied solution] --> B[Initialize clusters and pheromones]
+ B --> C[Construct ant solution]
+ C --> D[Refine ant with ALNS]
+ D --> E[Evaluate candidate]
+ E --> F[Retain feasible best]
+ F --> G{More ants?}
+ G -->|Yes| C
+ G -->|No| H[Update pheromones and convergence]
+ H --> I{Stopping condition?}
+ I -->|No| C
+ I -->|Yes| J[Return global best]

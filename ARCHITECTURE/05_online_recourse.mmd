@@ -1,0 +1,14 @@
+flowchart TD
+ A[OnlineSimulator initialize] --> B[Schedule and dispatch events]
+ B --> C[Truck / drone service and recovery]
+ C --> D{Reactive replan triggered?}
+ D -->|No| G[Continue event queue]
+ D -->|Yes| E[ResidualRouteValidator and ResidualFeasibilityEvaluator]
+ E --> F[LocalDestroyRepair + FastALNS.optimize]
+ F --> H{Success and improved?}
+ H -->|Yes| I[Apply residual solution and update deferred customers]
+ H -->|No| G
+ I --> G
+ G --> J{Events remain?}
+ J -->|Yes| B
+ J -->|No| K[Execution result and replan records]
