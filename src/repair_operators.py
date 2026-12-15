@@ -67,9 +67,10 @@ class RepairOperators:
     # 1. Evaluate candidate
 
     def evaluate(
-        self,
-        solution,
-        allow_unserved=True
+            self,
+            solution,
+            allow_unserved=True,
+            fail_fast=False
     ):
 
         check_active_budget()
@@ -77,7 +78,8 @@ class RepairOperators:
 
         return self.objective.evaluate(
             solution,
-            allow_unserved=allow_unserved
+            allow_unserved=allow_unserved,
+            fail_fast=fail_fast
         )
 
     # 2. Get objective without unserved penalty
@@ -162,7 +164,8 @@ class RepairOperators:
             candidate_solution = candidate["solution"]
 
             evaluation = self.evaluate(
-                candidate_solution
+                candidate_solution,
+                fail_fast=True
             )
 
             if not evaluation["feasible"]:

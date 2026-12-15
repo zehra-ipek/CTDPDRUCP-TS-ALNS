@@ -1,4 +1,4 @@
-
+from collections import OrderedDict
 from models import Instance, Sortie, Truck, Drone, VehiclePair
 
 
@@ -7,8 +7,12 @@ class CapacityValidator:
     EPSILON = 1e-9
 
     def __init__(self, instance: Instance):
-
         self.instance = instance
+
+        self._capacity_cache = OrderedDict()
+        self.cache_limit = 256
+        self.cache_hits = 0
+        self.cache_misses = 0
 
     # 1. Numerical precision
 
@@ -465,9 +469,113 @@ class CapacityValidator:
             "violations": violations
         }
 
-    # 8. Integrated vehicle pair validation
+    @staticmethod
+    def _copy_load_result(result):
+        return {
+            **result,
+            "load_history": [
+                row.copy()
+                for row in result["load_history"]
+            ],
+            "violations": [
+                row.copy()
+                for row in result["violations"]
+            ]
+        }
+
+    @staticmethod
+    def _copy_capacity_result(result):
+        return {
+            **result,
+            "truck_result": (
+                CapacityValidator._copy_load_result(
+                    result["truck_result"]
+                )
+            ),
+            "drone_results": [
+                CapacityValidator._copy_load_result(row)
+                for row in result["drone_results"]
+            ],
+            "violations": [
+                row.copy()
+                for row in result["violations"]
+            ]
+        }
 
     def check_pair_capacity(
+            self,
+            pair,
+            truck,
+            drone,
+            drone_empty_weight,
+            timeline_result=None,
+            enforce_return_reserve=False
+    ):
+
+        timeline_key = None
+
+        if timeline_result is not None:
+            timeline_key = tuple(
+                (
+                    row.get("service_end"),
+                    row.get("recovery_end"),
+                    row.get("launch_end")
+                )
+                for row in timeline_result["truck_timeline"]
+            )
+
+        key = (
+            pair.pair_id,
+            tuple(pair.truck_route),
+            tuple(
+                (
+                    s.sortie_index,
+                    s.launch_node,
+                    s.recovery_node,
+                    tuple(s.customers)
+                )
+                for s in pair.sorties
+            ),
+            truck,
+            drone,
+            drone_empty_weight,
+            timeline_key,
+            enforce_return_reserve
+        )
+
+        if self.cache_limit > 0 and key in self._capacity_cache:
+            self.cache_hits += 1
+            self._capacity_cache.move_to_end(key)
+
+            return self._copy_capacity_result(
+                self._capacity_cache[key]
+            )
+
+        self.cache_misses += 1
+
+        result = self._check_pair_capacity_uncached(
+            pair,
+            truck,
+            drone,
+            drone_empty_weight,
+            timeline_result,
+            enforce_return_reserve
+        )
+
+        if self.cache_limit > 0:
+
+            self._capacity_cache[key] = (
+                self._copy_capacity_result(result)
+            )
+
+            while len(self._capacity_cache) > self.cache_limit:
+                self._capacity_cache.popitem(last=False)
+
+        return result
+
+    # 8. Integrated vehicle pair validation
+
+    def _check_pair_capacity_uncached(
         self,
         pair,
         truck,

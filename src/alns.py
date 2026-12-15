@@ -33,7 +33,8 @@ class RelaxedEvaluationAdapter:
     def evaluate(
         self,
         solution,
-        allow_unserved=True
+        allow_unserved=True,
+        fail_fast=False
     ):
 
         hierarchy = self.hierarchy
@@ -41,7 +42,7 @@ class RelaxedEvaluationAdapter:
         validation = self.validator.validate_solution(
             solution,
             allow_unserved=allow_unserved,
-            fail_fast=False
+            fail_fast=fail_fast
         )
 
         physical = hierarchy.check_physical(

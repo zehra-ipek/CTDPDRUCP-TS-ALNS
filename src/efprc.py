@@ -194,57 +194,90 @@ class EFPRC:
     # 6. Create a new drone sortie
 
     def create_new_sortie_candidate(
-        self,
-        solution,
-        pair_id,
-        customer_id,
-        launch_index,
-        recovery_index
+            self,
+            solution,
+            pair_id,
+            customer_id,
+            launch_index,
+            recovery_index
     ):
 
         if customer_id not in solution.unserved_customers:
-
             return None
 
         if not self.extractor.is_eligible(
-            customer_id,
-            pair_id
+                customer_id,
+                pair_id
         ):
-
             return None
 
+        original_pair = self.get_pair(
+            solution,
+            pair_id
+        )
+
+        route = original_pair.truck_route
+
+        if not (
+                0 <= launch_index
+                < recovery_index
+                < len(route)
+        ):
+            return None
+
+        launch_node = route[launch_index]
+        recovery_node = route[recovery_index]
+
+        if launch_node == recovery_node:
+            return None
+
+        # SAFE PRUNING 1: Drone range
+        drone = self.validator.drone_map[pair_id]
+
+        total_distance = (
+                self.matrix.drone_distance(
+                    launch_node,
+                    customer_id
+                )
+                + self.matrix.drone_distance(
+            customer_id,
+            recovery_node
+        )
+        )
+
+        if total_distance > drone.max_range_km + 1e-9:
+            return None
+
+        # Create temporary sortie without copying solution
+        sortie = Sortie(
+            sortie_index=(
+                self.extractor.next_sortie_index(
+                    original_pair
+                )
+            ),
+            launch_node=launch_node,
+            recovery_node=recovery_node,
+            customers=[customer_id]
+        )
+
+        # SAFE PRUNING 2: Minimum energy requirement
+        energy_result = (
+            self.validator.energy.calculate_sortie_energy(
+                sortie,
+                drone,
+                hover_time=0.0
+            )
+        )
+
+        if energy_result["total_energy"] > drone.energy_wh + 1e-9:
+            return None
+
+        # Copy only after preliminary checks pass
         candidate = deepcopy(solution)
 
         pair = self.get_pair(
             candidate,
             pair_id
-        )
-
-        route = pair.truck_route
-
-        if not (
-            0 <= launch_index
-            < recovery_index
-            < len(route)
-        ):
-
-            return None
-
-        launch_node = route[launch_index]
-
-        recovery_node = route[recovery_index]
-
-        if launch_node == recovery_node:
-
-            return None
-
-        sortie = Sortie(
-            sortie_index=(
-                self.extractor.next_sortie_index(pair)
-            ),
-            launch_node=launch_node,
-            recovery_node=recovery_node,
-            customers=[customer_id]
         )
 
         pair.sorties.append(sortie)

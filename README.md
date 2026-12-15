@@ -201,3 +201,31 @@ This software was developed for an interdisciplinary academic project at Istinye
 Reference repository: https://github.com/liciaochao/CTDPDRUCP
 
 The full bibliographic citation of the reference article and attribution of reused and newly developed components should be provided in the accompanying final academic report.
+
+## V4 Performance Update
+
+- Added optional fail-fast feasibility validation.
+- Added early drone range and energy feasibility checks.
+- Introduced vehicle-pair capacity caching.
+- Reduced unnecessary deep-copy operations.
+- Preserved mathematical constraints and algorithm parameters.
+- Regression tests completed successfully.
+
+### Performance Benchmark
+
+150-customer instance, seed 0, Quick mode:
+
+| Metric | Previous E2 | V4 |
+|---|---:|---:|
+| Optimization time (s) | 656.97 | 379.14 |
+| Final objective value | 370.232319 | 370.232319 |
+
+The observed runtime reduction is approximately 42.29%.
+This comparison is not a controlled ablation study.
+
+### Final Experimental Protocol
+
+Final experiments use Natural mode without a runtime limit.
+Equal Budget experiments are retained for archival purposes
+but excluded from the final evaluation.
+Historical experiment results retain their original code provenance.

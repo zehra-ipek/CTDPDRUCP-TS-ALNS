@@ -328,7 +328,8 @@ class ObjectiveCalculator:
         unserved_penalty=1000.0,
         include_preparation=True,
         overlap_service=True,
-        enforce_return_reserve=False
+        enforce_return_reserve=False,
+        fail_fast=False
     ):
 
         if unserved_penalty < 0:
@@ -340,7 +341,7 @@ class ObjectiveCalculator:
         feasibility = self.validator.validate_solution(
             solution,
             allow_unserved=allow_unserved,
-            fail_fast=False,
+            fail_fast=fail_fast,
             include_preparation=include_preparation,
             overlap_service=overlap_service,
             enforce_return_reserve=enforce_return_reserve
